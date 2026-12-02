@@ -96,10 +96,12 @@ test('keyboard: arrows move between icons, Enter opens', async ({ page }) => {
   await page.locator(`a.app[href="/${projects.find((p) => p.slug === 'tally')!.slug}"]`).focus();
   await page.keyboard.press('ArrowRight');
   await expect(page.locator('a.app[href="/bytwo"]')).toBeFocused();
+  // One row down from the 2nd icon is the 6th, whatever the order in content/home.yaml.
+  const sixth = projects[5].slug;
   await page.keyboard.press('ArrowDown');
-  await expect(page.locator('a.app[href="/kallan"]')).toBeFocused();
+  await expect(page.locator(`a.app[href="/${sixth}"]`)).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL('/kallan');
+  await expect(page).toHaveURL(`/${sixth}`);
 });
 
 test('notes, résumé, list and 404 render', async ({ page }) => {

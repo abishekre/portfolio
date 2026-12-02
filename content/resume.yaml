@@ -33,7 +33,7 @@ experience:
 
 # Side projects on the one-page PDF (folders in content/projects), in this order.
 # The phone's Résumé app lists every app on the home screen.
-projects: [tally, streets, kcal, bytwo, lumen, rally]
+projects: [tally, streets, linewise, kcal, bytwo, lumen]
 
 # Engagements, by industry. Shown in the Work app.
 clients:

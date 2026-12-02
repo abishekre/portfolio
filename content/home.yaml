@@ -7,6 +7,7 @@ apps:
   - { app: bytwo, show: true }
   - { app: kcal, show: true }
   - { app: streets, show: true }
+  - { app: linewise, show: true }
   - { app: lumen, show: true }
   - { app: kallan, show: true }
   - { app: thodi, show: true }
@@ -29,6 +30,7 @@ photo:
 # Notifications on the lock screen, newest first. `app` (optional) is what a tap opens:
 # a folder in content/projects, or work, wallet, resume or notes.
 milestones:
+  - { app: linewise, title: Linewise, text: Live now. A speed test that tells you why. }
   - { app: streets, title: Silicon Streets, text: Live now. Drive Bengaluru in your browser. }
   - { app: wallet, title: Trailhead, text: Agentblazer Innovator 2026 }
   - { app: work, title: BITS Pilani, text: Started an M.Tech in AI and ML. }

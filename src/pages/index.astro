@@ -314,20 +314,23 @@ const timeline = [
     const syncReset = () => (resetBtn.hidden = !isCustom());
 
     // FLIP: move elements in the DOM, then animate each from where it was to where it is.
+    // Each icon glides from where it visibly is (even if it's still moving) to its new slot,
+    // so quick rearranging never makes anything jump.
     const flip = (change: () => void, skip?: HTMLElement) => {
-      const before = new Map(lis().map((li) => [li, li.getBoundingClientRect()]));
+      const items = lis().filter((li) => li !== skip);
+      const before = new Map(items.map((li) => [li, li.getBoundingClientRect()]));
+      items.forEach((li) => li.getAnimations().forEach((a) => a.cancel()));
       change();
       if (calm()) return;
-      for (const li of lis()) {
-        if (li === skip) continue;
+      for (const li of items) {
         const a = before.get(li)!;
         const b = li.getBoundingClientRect();
         const dx = a.left - b.left;
         const dy = a.top - b.top;
-        if (!dx && !dy) continue;
+        if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) continue;
         li.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], {
-          duration: 320,
-          easing: 'cubic-bezier(0.32, 0.72, 0, 1)',
+          duration: 380,
+          easing: 'cubic-bezier(0.25, 1, 0.5, 1)',
         });
       }
     };
@@ -392,55 +395,95 @@ const timeline = [
       true,
     );
 
-    // Dragging an icon while editing.
+    // Dragging an icon while editing. The icon stays exactly under your finger; the others only make
+    // room once you've rested over a slot for a moment, so passing across the grid doesn't shuffle it.
     let dragLi: HTMLElement | null = null;
     let grabX = 0;
     let grabY = 0;
-    const place = (e: PointerEvent) => {
-      const r = dragLi!.getBoundingClientRect();
-      const cur = new DOMMatrix(getComputedStyle(dragLi!).transform);
-      const baseX = r.left - cur.m41;
-      const baseY = r.top - cur.m42;
-      dragLi!.style.transform = `translate(${e.clientX - grabX - baseX}px, ${e.clientY - grabY - baseY}px) scale(1.12)`;
+    let hoverLi: HTMLElement | null = null;
+    let hoverTimer = 0;
+    let lastX = 0;
+    let lastY = 0;
+    const layoutPos = (li: HTMLElement) => {
+      const g = grid.getBoundingClientRect();
+      return { x: g.left + li.offsetLeft, y: g.top + li.offsetTop };
     };
+    const follow = (x: number, y: number) => {
+      const base = layoutPos(dragLi!);
+      dragLi!.style.transform = `translate(${x - grabX - base.x}px, ${y - grabY - base.y}px)`;
+    };
+    const moveTo = (over: HTMLElement) => {
+      const items = lis();
+      const from = items.indexOf(dragLi!);
+      const to = items.indexOf(over);
+      if (from < 0 || to < 0 || from === to) return;
+      flip(() => (from < to ? over.after(dragLi!) : over.before(dragLi!)), dragLi!);
+      syncReset();
+      navigator.vibrate?.(4);
+    };
+    const slotUnder = (x: number, y: number, held: HTMLElement) =>
+      lis().find((li) => {
+        if (li === held) return false;
+        const r = li.getBoundingClientRect();
+        const ix = r.width * 0.2;
+        const iy = r.height * 0.2;
+        return x > r.left + ix && x < r.right - ix && y > r.top + iy && y < r.bottom - iy;
+      }) ?? null;
     grid.addEventListener('pointerdown', (e) => {
       if (!home.classList.contains('jiggle')) return;
       const li = (e.target as HTMLElement).closest<HTMLElement>('li');
       if (!li || !grid.contains(li)) return;
       e.preventDefault();
+      li.getAnimations().forEach((a) => a.cancel());
       dragLi = li;
-      const r = li.getBoundingClientRect();
-      grabX = e.clientX - r.left;
-      grabY = e.clientY - r.top;
+      const base = layoutPos(li);
+      grabX = e.clientX - base.x;
+      grabY = e.clientY - base.y;
       li.classList.add('lifted');
+      li.style.transition = 'none';
       li.setPointerCapture(e.pointerId);
-      place(e);
+      follow(e.clientX, e.clientY);
     });
     grid.addEventListener('pointermove', (e) => {
       if (!dragLi) return;
-      place(e);
-      // Which slot is the pointer over? Move the icon there; the rest make room.
-      const over = lis().find((li) => {
-        if (li === dragLi) return false;
-        const r = li.getBoundingClientRect();
-        return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
-      });
+      lastX = e.clientX;
+      lastY = e.clientY;
+      follow(lastX, lastY);
+      const over = slotUnder(lastX, lastY, dragLi);
+      if (over === hoverLi) return;
+      hoverLi = over;
+      clearTimeout(hoverTimer);
       if (!over) return;
-      const items = lis();
-      const from = items.indexOf(dragLi);
-      const to = items.indexOf(over);
-      flip(() => (from < to ? over.after(dragLi!) : over.before(dragLi!)), dragLi);
-      place(e);
-      syncReset();
+      hoverTimer = window.setTimeout(() => {
+        if (dragLi && hoverLi === over) {
+          moveTo(over);
+          follow(lastX, lastY); // its own slot moved; keep it under the finger
+          hoverLi = null;
+        }
+      }, 140);
     });
     const drop = () => {
       if (!dragLi) return;
       const li = dragLi;
       dragLi = null;
-      li.classList.remove('lifted');
-      li.style.transition = 'transform 0.3s cubic-bezier(0.32, 0.72, 0, 1)';
+      // A quick drag that ends over a slot still counts.
+      const over = slotUnder(lastX, lastY, li);
+      clearTimeout(hoverTimer);
+      hoverLi = null;
+      if (over) {
+        dragLi = li;
+        moveTo(over);
+        dragLi = null;
+      }
+      // Settle into its slot with a soft landing.
+      li.style.transition = calm() ? 'none' : 'transform 0.42s cubic-bezier(0.25, 1, 0.5, 1)';
       li.style.transform = '';
-      setTimeout(() => (li.style.transition = ''), 320);
+      li.classList.remove('lifted');
+      li.classList.add('landing');
+      setTimeout(() => {
+        li.style.transition = '';
+        li.classList.remove('landing');
+      }, 440);
     };
     grid.addEventListener('pointerup', drop);
     grid.addEventListener('pointercancel', drop);
@@ -933,14 +976,30 @@ const timeline = [
   .home.jiggle .pages {
     overflow-x: hidden;
   }
-  .grid li:global(.lifted) {
+  /* The icon you hold rises: a little larger, with a soft shadow, steady (no wobble), its label hidden. */
+  .grid li:global(.lifted),
+  .grid li:global(.landing) {
     position: relative;
     z-index: 5;
-    filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.28));
+  }
+  .grid li:global(.lifted) {
     cursor: grabbing;
+  }
+  .home.jiggle .grid li :global(.ic) {
+    transition:
+      transform 0.25s cubic-bezier(0.25, 1, 0.5, 1),
+      box-shadow 0.25s ease;
   }
   .grid li:global(.lifted) :global(.ic) {
     animation: none !important;
+    transform: scale(1.1);
+    box-shadow: 0 14px 24px -8px rgba(0, 0, 0, 0.35);
+  }
+  .grid li:global(.lifted) .lbl {
+    opacity: 0;
+  }
+  .lbl {
+    transition: opacity 0.2s ease;
   }
   .home.jiggle .app {
     cursor: grab;
@@ -950,18 +1009,24 @@ const timeline = [
     -webkit-user-select: none;
     user-select: none;
   }
+  /* A small, uneven wobble (each icon slightly out of step), not a shake. */
   .home.jiggle .app :global(.ic) {
-    animation: jig 0.26s ease-in-out infinite alternate;
+    animation: jig 0.3s ease-in-out infinite alternate;
   }
-  .home.jiggle li:nth-child(odd) .app :global(.ic) {
-    animation-delay: -0.13s;
+  .home.jiggle li:nth-child(3n + 1) .app :global(.ic) {
+    animation-delay: -0.11s;
+    animation-duration: 0.28s;
+  }
+  .home.jiggle li:nth-child(3n + 2) .app :global(.ic) {
+    animation-delay: -0.21s;
+    animation-duration: 0.32s;
   }
   @keyframes jig {
     from {
-      transform: rotate(-2.2deg);
+      transform: rotate(-1.2deg) translateY(0.4px);
     }
     to {
-      transform: rotate(2.2deg);
+      transform: rotate(1.2deg) translateY(-0.4px);
     }
   }
   @media (prefers-reduced-motion: reduce) {
