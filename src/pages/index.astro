@@ -26,8 +26,11 @@ const timeline = [
 <Base title={SITE.name} description={`${SITE.bio} ${SITE.description}`.trim()}>
 
   <main class="home" data-home>
-    <button class="done" type="button" data-done>Done</button>
-    <button class="done reset" type="button" data-reset hidden>Reset</button>
+    <div class="editbar" data-editbar>
+      <button class="eb-btn eb-reset" type="button" data-reset hidden>Reset</button>
+      <span class="eb-hint">Drag to rearrange</span>
+      <button class="eb-btn eb-done" type="button" data-done>Done</button>
+    </div>
 
     <div class="pages" data-pages>
       <section class="page" aria-label="Apps">
@@ -516,7 +519,7 @@ const timeline = [
       stop();
     };
     home.onclick = (e) => {
-      if (home.classList.contains('jiggle') && !(e.target as HTMLElement).closest('[data-app], [data-done], [data-reset], li')) stop();
+      if (home.classList.contains('jiggle') && !(e.target as HTMLElement).closest('[data-app], [data-editbar], li')) stop();
     };
     document.onkeydown = (e) => {
       if (e.key === 'Escape') stop();
@@ -943,31 +946,99 @@ const timeline = [
   }
 
   /* Long-press easter egg: the icons jiggle, like rearranging a real home screen. */
-  .done {
+  /* Edit mode's bar: it opens at the top of the home screen and pushes the content down,
+     so nothing covers the clock or the status bar. */
+  .editbar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    flex: none;
+    height: 0;
+    padding: 0 18px;
+    overflow: hidden;
+    opacity: 0;
+    transition:
+      height 0.4s cubic-bezier(0.25, 1, 0.5, 1),
+      margin 0.4s cubic-bezier(0.25, 1, 0.5, 1),
+      opacity 0.25s ease;
+  }
+  .home.jiggle .editbar {
+    opacity: 1;
+  }
+  /* The bar takes the place of the header while editing, so the icon under your finger never moves. */
+  .editbar {
     position: absolute;
-    top: 60px;
-    right: 18px;
-    z-index: 3;
-    display: none;
-    padding: 6px 14px;
+    z-index: 4;
+    left: 0;
+    right: 0;
+    top: 64px;
+    height: 36px;
+    pointer-events: none;
+  }
+  .home.jiggle .editbar {
+    pointer-events: auto;
+  }
+  .widget {
+    transition: opacity 0.25s ease;
+  }
+  @media (min-width: 768px) {
+    .home.jiggle .widget {
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+  /* Dragging should move icons, never select text. */
+  .home.jiggle {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  /* Phones: the bar takes the place of the name header (which fades out), so nothing moves down. */
+  @media (max-width: 767px) {
+    .home {
+      position: relative;
+    }
+    .editbar {
+      top: calc(env(safe-area-inset-top) + 14px);
+    }
+    .who {
+      transition: opacity 0.25s ease;
+    }
+    .home.jiggle .who {
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+  .eb-btn {
+    height: 30px;
+    padding: 0 16px;
     border: 0;
     border-radius: 999px;
-    background: var(--wall-ink);
-    color: var(--wall);
-    font: 600 13px/1 var(--ui);
+    font: 600 13.5px/30px var(--sys);
     cursor: pointer;
+    transition: transform 0.15s ease;
   }
-  .home.jiggle .done {
-    display: block;
+  .eb-btn:active {
+    transform: scale(0.95);
   }
-  .home.jiggle .done[hidden] {
-    display: none;
-  }
-  .reset {
-    right: auto;
-    left: 18px;
+  .eb-reset {
+    justify-self: start;
     background: var(--dock);
     color: var(--wall-ink);
+  }
+  /* Keep its place when hidden, so Done never shifts. */
+  .eb-reset[hidden] {
+    display: block;
+    visibility: hidden;
+  }
+  .eb-done {
+    justify-self: end;
+    background: var(--wall-ink);
+    color: var(--wall);
+  }
+  .eb-hint {
+    font: 500 12.5px/1 var(--sys);
+    color: var(--wall-ink-2);
+    white-space: nowrap;
   }
   /* Editing: icons can be dragged (no scrolling or swiping pages meanwhile); the one you hold lifts. */
   .home.jiggle .grid {
@@ -1048,9 +1119,6 @@ const timeline = [
     .pager {
       padding-top: 8px;
       padding-bottom: 8px;
-    }
-    .done {
-      top: calc(env(safe-area-inset-top) + 14px);
     }
   }
   /* Shorter phone screens (a browser with bars at both ends): a tighter header and grid. */
