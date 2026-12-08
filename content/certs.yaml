@@ -17,11 +17,11 @@ certs:
     date: 2026
     colour: '#032D60'
     show: true
-  # TODO(Abishek): confirm the exact Trailhead rank name.
+  # Hidden until the exact Trailhead rank name is confirmed: a wrong rank is worse than none.
   - name: Double Star Ranger
     issuer: Salesforce Trailhead
     colour: '#5A1BA9'
-    show: true
+    show: false
   - name: Foundations of User Experience (UX) Design
     issuer: Google · Coursera
     colour: '#1F1F1F'
@@ -29,11 +29,11 @@ certs:
   - name: Python Data Structures
     issuer: University of Michigan · Coursera
     colour: '#00274C'
-    show: true
+    show: false
   - name: Programming for Everybody (Getting Started with Python)
     issuer: University of Michigan · Coursera
     colour: '#2F4A6D'
-    show: true
+    show: false
   - name: Data-Driven Decisions with Power BI
     issuer: Coursera
     colour: '#B8860B'

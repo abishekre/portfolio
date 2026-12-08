@@ -13,10 +13,10 @@ summary: >-
 # `note` is an optional line of hard numbers under the project.
 projects:
   - { app: tally, note: 'Reads SMS from 17 banks · tested on 149 real bank messages' }
+  - { app: thodi, note: 'Row-level security on every table · database tests on PGlite' }
   - { app: bytwo, note: 'Offline sync, proved by a multi-device simulator' }
-  - { app: kcal, note: 'Every number from India’s IFCT 2017 food tables' }
-  - { app: kallan, note: '265 word pairs in 14 packs · 3 to 20 players on one phone' }
-  - { app: streets, note: '82,000 real buildings, 8 × 13 km streamed in tiles' }
+  - { app: kallan, note: '86 tests, including property tests over random games' }
+  - { app: lumen, note: '363 tests across the Rust server and the TV app' }
   - { app: linewise, note: '79 unit tests · an 8 KB page for bad connections' }
 
 skills:

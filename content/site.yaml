@@ -2,7 +2,7 @@
 # The home screen (which apps, in what order) is in home.yaml; the résumé is in resume.yaml.
 
 name: Abishek R Edakkalathur
-bio: Technical consultant at Salesforce by day. Evenings, I build offline-first apps for people in India.
+bio: I build offline-first apps for people in India. Technical consultant at Salesforce by day.
 
 # Used in search results and link previews for the home page.
 description: Eleven apps, from an SMS expense tracker to a 3D Bengaluru.
