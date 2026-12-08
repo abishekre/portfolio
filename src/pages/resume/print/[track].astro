@@ -1,17 +1,23 @@
 ---
-// One A4 page, rendered to public/resume.pdf by `npm run resume`. Not linked anywhere; noindex.
+// One A4 page per résumé version, rendered to public/resume.pdf (mobile) and
+// public/resume-consulting.pdf (consulting) by `npm run resume`. Not linked anywhere; noindex.
 import { getCollection } from 'astro:content';
-import { SITE } from '../../site';
-import { RESUME, CERTS } from '../../lib/resume';
-import { monthYear } from '../../lib/yaml';
+import { SITE } from '../../../site';
+import { RESUMES, CERTS, type Track } from '../../../lib/resume';
+import { monthYear, span as spanOf } from '../../../lib/yaml';
+
+export function getStaticPaths() {
+  return Object.keys(RESUMES).map((track) => ({ params: { track } }));
+}
+const RESUME = RESUMES[Astro.params.track as Track];
 
 const all = await getCollection('projects');
-const picked = RESUME.projects.map((id) => {
+const picked = RESUME.projects.map(({ app: id, note }) => {
   const p = all.find((x) => x.id === id);
-  if (!p) throw new Error(`content/resume.yaml projects lists "${id}", but there's no content/projects/${id}/.`);
-  return p;
+  if (!p) throw new Error(`content/resume(-mobile).yaml projects lists "${id}", but there's no content/projects/${id}/.`);
+  return { ...p, note };
 });
-const span = (start: string, end?: string) => `${monthYear(start)} – ${end ? monthYear(end) : 'present'}`;
+const span = (start: string, end?: string) => spanOf(start, end, 'present');
 const bare = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 const linkFor = (d: (typeof all)[number]['data']) => d.playStore ? 'Google Play' : d.web ? bare(d.web) : d.github ? bare(d.github) : '';
 ---
@@ -80,6 +86,7 @@ const linkFor = (d: (typeof all)[number]['data']) => d.playStore ? 'Google Play'
                 <br />
                 {p.data.tagline}
                 {linkFor(p.data) && <span class="link"> {linkFor(p.data)}</span>}
+                {p.note && <span class="stats">{p.note}</span>}
               </li>
             ))
           }
@@ -100,35 +107,33 @@ const linkFor = (d: (typeof all)[number]['data']) => d.playStore ? 'Google Play'
             }
           </dl>
         </section>
-        <div>
-          <section>
-            <h2>Education</h2>
-            <ul class="plain">
-              {
-                RESUME.education.map((e) => (
-                  <li>
-                    <b>{e.degree}</b>
-                    <br />
-                    {e.school} <span class="muted nowrap">· {span(e.start, e.end)}</span>
-                  </li>
-                ))
-              }
-            </ul>
-          </section>
-          <section>
-            <h2>Certifications and recognition</h2>
-            <ul class="plain certs">
-              {
-                CERTS.map((c) => (
-                  <li>
-                    <b>{c.name}</b> <span class="muted">· {c.issuer}{c.date && `, ${monthYear(c.date)}`}</span>
-                  </li>
-                ))
-              }
-            </ul>
-          </section>
-        </div>
+        <section>
+          <h2>Certifications and recognition</h2>
+          <ul class="plain certs">
+            {
+              CERTS.map((c) => (
+                <li>
+                  <b>{c.name}</b> <span class="muted">· {c.issuer}{c.date && `, ${monthYear(c.date)}`}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
       </div>
+      <section>
+        <h2>Education</h2>
+        <ul class="plain edu">
+          {
+            RESUME.education.map((e) => (
+              <li>
+                <b>{e.degree}</b>
+                <br />
+                {e.school} <span class="muted nowrap">· {span(e.start, e.end)}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
     </main>
   </body>
 </html>
@@ -190,6 +195,7 @@ const linkFor = (d: (typeof all)[number]['data']) => d.playStore ? 'Google Play'
     font-weight: 600;
   }
   .contact {
+    flex-shrink: 0;
     text-align: right;
     font-size: 8.8pt;
     line-height: 1.5;
@@ -253,14 +259,25 @@ const linkFor = (d: (typeof all)[number]['data']) => d.playStore ? 'Google Play'
     color: #8a5a1f;
     white-space: nowrap;
   }
+  .stats {
+    display: block;
+    color: #6b6359;
+    font-size: 0.92em;
+  }
   .cols {
     display: grid;
     grid-template-columns: 1.05fr 1fr;
     gap: 9mm;
   }
+  /* Group name beside its skills, so each group takes one or two lines. */
   dl {
     display: grid;
-    gap: 1.6mm;
+    gap: 1.2mm;
+  }
+  dl > div {
+    display: grid;
+    grid-template-columns: 19mm 1fr;
+    gap: 2mm;
   }
   dt {
     font-weight: 600;
@@ -271,6 +288,11 @@ const linkFor = (d: (typeof all)[number]['data']) => d.playStore ? 'Google Play'
   .plain {
     display: grid;
     gap: 1.6mm;
+  }
+  /* Degrees side by side across the page. */
+  .edu {
+    grid-template-columns: 1.05fr 1fr;
+    column-gap: 9mm;
   }
   .certs {
     gap: 0.8mm;

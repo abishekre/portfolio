@@ -1,17 +1,18 @@
 ---
-// The Résumé app. Everything comes from content/resume.yaml and content/certs.yaml.
+// The Résumé app: the mobile version (content/resume-mobile.yaml over content/resume.yaml) and content/certs.yaml.
 import fs from 'node:fs';
 import Base from '../layouts/Base.astro';
 import AppShell from '../components/AppShell.astro';
 import { allProjects } from '../lib/projects';
 import { PAPER } from '../lib/paper';
 import { SITE } from '../site';
-import { RESUME, CERTS } from '../lib/resume';
-import { monthYear } from '../lib/yaml';
+import { RESUME, CERTS, PDFS } from '../lib/resume';
+import { monthYear, span as spanOf } from '../lib/yaml';
 
 const projects = await allProjects();
 const hasPdf = fs.existsSync('public/resume.pdf');
-const span = (start: string, end?: string) => `${monthYear(start)} – ${end ? monthYear(end) : 'now'}`;
+const hasConsulting = fs.existsSync('public/resume-consulting.pdf');
+const span = (start: string, end?: string) => spanOf(start, end);
 ---
 
 <Base title={`Résumé · ${SITE.name}`} description={`${RESUME.headline}. ${SITE.bio}`} statusInk={PAPER.fg}>
@@ -24,9 +25,16 @@ const span = (start: string, end?: string) => `${monthYear(start)} – ${end ? m
 
     {
       hasPdf && (
-        <a class="pdf" href={SITE.resumePdf} download="Abishek-R-Edakkalathur-resume.pdf">
-          Download PDF
-        </a>
+        <p class="pdfs">
+          <a class="pdf" href={SITE.resumePdf} download="Abishek-R-Edakkalathur-resume.pdf">
+            Download PDF
+          </a>
+          {hasConsulting && (
+            <a class="alt" href={PDFS.consulting} download="Abishek-R-Edakkalathur-resume-MDM.pdf">
+              MDM consulting version
+            </a>
+          )}
+        </p>
       )
     }
 
@@ -136,9 +144,21 @@ const span = (start: string, end?: string) => `${monthYear(start)} – ${end ? m
     font-size: 15.5px;
     line-height: 1.55;
   }
+  .pdfs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 18px;
+    margin: 18px 0 0;
+  }
+  .alt {
+    padding: 12px 0;
+    color: var(--app-muted);
+    font-size: 14px;
+    text-underline-offset: 3px;
+  }
   .pdf {
     display: inline-flex;
-    margin-top: 18px;
     padding: 12px 18px;
     border-radius: 999px;
     background: var(--app-fg);

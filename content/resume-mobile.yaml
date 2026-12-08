@@ -1,0 +1,26 @@
+# The mobile-engineer version of the résumé: public/resume.pdf, and what the site's Résumé app shows.
+# Anything here replaces the same field in resume.yaml. Jobs, clients and education come from there.
+# After editing, run `npm run resume` to remake both PDFs.
+
+headline: Mobile engineer · React Native, Expo, TypeScript · Associate Technical Consultant at Salesforce
+summary: >-
+  I design, build and ship apps, mostly offline-first and in React Native and Expo:
+  eleven so far, one live on Google Play and two built for clients. By day I implement Informatica
+  master data management at Salesforce (REST integrations, data modelling and workflow
+  automation) for enterprise clients in Sweden, Australia and India.
+
+# Side projects on the PDF (folders in content/projects), in this order.
+# `note` is an optional line of hard numbers under the project.
+projects:
+  - { app: tally, note: 'Reads SMS from 17 banks · tested on 149 real bank messages' }
+  - { app: bytwo, note: 'Offline sync, proved by a multi-device simulator' }
+  - { app: kcal, note: 'Every number from India’s IFCT 2017 food tables' }
+  - { app: kallan, note: '265 word pairs in 14 packs · 3 to 20 players on one phone' }
+  - { app: streets, note: '82,000 real buildings, 8 × 13 km streamed in tiles' }
+  - { app: linewise, note: '79 unit tests · an 8 KB page for bad connections' }
+
+skills:
+  - { group: Apps, items: 'React Native and Expo, React, Astro, Jetpack Compose, Supabase and Postgres, SQLite' }
+  - { group: Languages, items: 'TypeScript, JavaScript, Kotlin, Rust, Python, SQL' }
+  - { group: Practice, items: 'Offline-first sync, row-level security, Playwright, Vitest, GitHub Actions, Vercel' }
+  - { group: Informatica, items: 'Product 360, ActiveVOS, Data Quality (IDQ), MDM' }

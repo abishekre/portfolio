@@ -19,3 +19,11 @@ export function monthYear(v: string | undefined) {
   if (!m) return y;
   return new Date(Number(y), Number(m) - 1, 1).toLocaleString('en-GB', { month: 'short' }) + ' ' + y;
 }
+
+/** "Jun 2026 – 2028 (expected)", "Jul 2023 – Mar 2026", "Mar 2026 – now". An end still in the future reads as expected. */
+export function span(start: string, end?: string, now = 'now') {
+  if (!end) return `${monthYear(start)} – ${now}`;
+  const [y, m = '12'] = end.split('-');
+  const future = new Date(Number(y), Number(m) - 1, 1) > new Date();
+  return `${monthYear(start)} – ${monthYear(end)}${future ? ' (expected)' : ''}`;
+}

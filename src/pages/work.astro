@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 import AppShell from '../components/AppShell.astro';
 import { SITE } from '../site';
 import { RESUME } from '../lib/resume';
-import { monthYear } from '../lib/yaml';
+import { span as spanOf } from '../lib/yaml';
 
 const THEME = {
   bg: '#0B2A4A',
@@ -15,7 +15,7 @@ const THEME = {
   line: '#1E4268',
   display: "'Instrument Serif', Georgia, serif",
 };
-const span = (start: string, end?: string) => `${monthYear(start)} – ${end ? monthYear(end) : 'now'}`;
+const span = (start: string, end?: string) => spanOf(start, end);
 const products = [...new Set(RESUME.clients.map((c) => c.product))];
 ---
 

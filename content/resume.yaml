@@ -1,5 +1,9 @@
-# Your résumé. This one file feeds the Work and Résumé apps on the phone and the PDF.
-# After editing, run `npm run resume` to remake public/resume.pdf.
+# Your résumé, in two versions:
+#   this file           the consulting (MDM) version: public/resume-consulting.pdf
+#   resume-mobile.yaml  the mobile-engineer version: public/resume.pdf, and what the site shows.
+#                       It only changes the headline, summary, projects and skill order; jobs,
+#                       clients and education always come from this file.
+# After editing either, run `npm run resume` to remake both PDFs.
 # Clients are described by industry, never by name.
 
 headline: Associate Technical Consultant at Salesforce
@@ -16,24 +20,31 @@ experience:
     start: 2026-03
     place: Bengaluru
     points:
-      - Implementing Informatica Product 360, ActiveVOS and IDQ for enterprise customers.
-    tools: [Product 360, ActiveVOS, IDQ]
+      - Own incident resolution and enhancements for enterprise Product 360 deployments, with client teams.
+      - Build data model changes, import mappings and export templates, and integrate systems over REST APIs.
+      - Develop customer-facing preview templates in HTML, CSS and JavaScript.
+      - Automate approval and enrichment workflows in ActiveVOS.
+    tools: [Product 360, ActiveVOS, IDQ, REST APIs, HTML, CSS, JavaScript]
   - company: Informatica
     role: Associate Consultant
     start: 2023-07
     end: 2026-03
     place: Bengaluru
     points:
-      - Delivered Product 360 implementations for a Swedish foodservice distributor, a global electrification and automation company and an Australian drinks retailer.
+      - Delivered Product 360 implementations, with ActiveVOS and IDQ, for a Swedish foodservice distributor, a global electrification and automation company and an Australian drinks retailer.
       - Worked on master data management for a large Indian private-sector bank.
-      - Worked across ActiveVOS and IDQ alongside those implementations.
-      # TODO(Abishek): one line on each internal utility you built, e.g. what it did and who used it.
-      - Built several internal utilities used across the consulting team.
     tools: [Product 360, ActiveVOS, IDQ, MDM]
 
 # Side projects on the one-page PDF (folders in content/projects), in this order.
+# `note` is an optional line of hard numbers under the project.
 # The phone's Résumé app lists every app on the home screen.
-projects: [tally, streets, linewise, kcal, bytwo, lumen]
+projects:
+  - { app: tally, note: 'Reads SMS from 17 banks · tested on 149 real bank messages' }
+  - { app: streets, note: '82,000 real buildings, 8 × 13 km streamed in tiles' }
+  - { app: linewise, note: '79 unit tests · an 8 KB page for bad connections' }
+  - { app: kcal, note: 'Every number from India’s IFCT 2017 food tables' }
+  - { app: bytwo, note: 'Offline sync, proved by a multi-device simulator' }
+  - { app: lumen, note: '363 tests across the Rust server and the TV app' }
 
 # Engagements, by industry. Shown in the Work app.
 clients:
@@ -52,6 +63,7 @@ education:
   - school: BITS Pilani (Work Integrated Learning Programmes)
     degree: M.Tech, Artificial Intelligence and Machine Learning
     start: 2026-06
+    end: 2028
   - school: Rajagiri School of Engineering & Technology
     degree: B.Tech, Computer Science
     start: 2019

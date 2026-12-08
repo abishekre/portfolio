@@ -200,12 +200,18 @@ test('coffee: three sips, then a refill', async ({ page }) => {
   await expect(page.locator('[data-cup-note]')).toContainText('cup today');
 });
 
-test('résumé print page has the job and no client names', async ({ page }) => {
-  await page.goto('/resume/print');
-  await expect(page.getByText('Associate Technical Consultant').first()).toBeVisible();
-  const text = await page.locator('body').innerText();
-  for (const name of ['Martin', 'Servera', 'ABB', 'Endeavour', 'Axis']) expect(text).not.toContain(name);
-});
+for (const track of ['mobile', 'consulting']) {
+  test(`résumé print page (${track}) has the job and no client names`, async ({ page }) => {
+    await page.goto(`/resume/print/${track}`);
+    await expect(page.getByText('Associate Technical Consultant').first()).toBeVisible();
+    const text = await page.locator('body').innerText();
+    for (const name of ['Martin', 'Servera', 'ABB', 'Endeavour', 'Axis']) expect(text).not.toContain(name);
+    expect(text).not.toContain('TODO');
+    // The two versions lead differently.
+    if (track === 'mobile') await expect(page.locator('.headline')).toContainText('Mobile engineer');
+    else await expect(page.locator('.headline')).not.toContainText('Mobile engineer');
+  });
+}
 
 test('theme: Control Center switches to dark, and it survives a reload', async ({ page }) => {
   await page.goto('/');
